@@ -81,10 +81,19 @@ AI 답변엔진 대부분은 기존 검색 색인에서 출처를 가져온다(G
 - 배포 뒤 `curl -I`로 200·canonical·리다이렉트를, AI 봇 UA로 200을 확인한다(`docs/geo-test.md` 명령).
 - 기사 추가·제목 변경 시 `docs/geo-test.md` 질문 표를 같은 PR에서 고친다.
 
+## 배포·브랜치 규칙
+
+- **브랜치**: 오래 사는 브랜치는 `main` 하나다. 일마다 main에서 짧은 작업 브랜치(`feat/…`, `fix/…`, `chore/…`)를 따서 PR을 올리고 squash 머지한다. 머지되면 브랜치는 GitHub이 자동으로 지운다. rebase 머지는 꺼져 있다.
+- **main 직접 push 금지**: 모든 변경은 PR로 들어간다. GitHub 보호 규칙이 main 직접 push를 거부한다(관리자 포함). 커밋 제목에 `(#번호)`를 손으로 쓰지 않는다(운영 배포 장치를 우회하게 된다).
+- **머지 전 검사**: PR의 `check`(GitHub Actions: 타입 검사·lint·빌드)가 통과해야 머지한다.
+- **미리보기**: PR이 열린 브랜치만 Vercel이 빌드한다. PR을 먼저 열고 push하거나, PR 없이 이미 push했다면 PR을 연 뒤 `git commit --allow-empty -m "chore: 미리보기" && git push`로 한 번 더 push한다. 스크린숏용 `pr-assets*` 브랜치는 빌드하지 않는다.
+- **운영 배포**: main 머지로만 나간다. 운영 빌드는 커밋 메시지에 PR 머지 표시(`(#번호)` 또는 `Merge pull request #번호`)가 있을 때만 돈다. `vercel deploy --prod`, 대시보드·API 손 배포는 Vercel Deployment Policy(운영은 Git만)로 막혀 있다. 이 정책과 Ignored Build Step 설정을 바꾸지 않는다.
+- **되돌리기**: 재배포하지 말고 Vercel Instant Rollback(대시보드 또는 `vercel rollback <이전 배포>`)으로 이전 운영 배포를 다시 쓴다. 고친 PR을 머지하기 전에 반드시 `vercel promote <배포>`(Undo rollback)로 운영 자동 할당을 복구한다. 안 하면 다음 머지가 운영으로 나가지 않는다.
+
 ## 작업 규칙
 - 답변은 한국어. 비유·과장 없이 사실 평서문.
-- 브랜치: 기능 브랜치 → `develop`(PR) → `main`(릴리스 PR). Vercel은 `main` 머지 때만 production 배포한다(`vercel.json`).
-- PR 본문에는 처리하는 이슈를 연결한다. 이슈의 전체 수용 기준을 마치는 PR은 `Closes #N`, 일부만 처리하거나 상위·현장 확인이 남은 이슈는 `Refs #N`을 쓴다. `develop`에 머지된 PR은 자동화가 본문의 독립된 `Closes #N`·`Fixes #N`·`Resolves #N` 줄을 읽어 같은 저장소의 완료 이슈를 닫는다(이슈마다 한 줄). `Refs`, 코드 예시·인용·주석, 타 저장소 참조는 종료하지 않는다. 머지 뒤 Actions 결과와 실제 이슈 상태를 확인하며, 실패 시 전체 완료가 확인된 이슈만 직접 닫는다. 부분 작업으로 상위 이슈를 닫지 않는다.
+- 브랜치는 아래 "배포·브랜치 규칙"을 따른다. `develop` 브랜치는 남아 있지만 더 쓰지 않는다.
+- PR 본문에는 처리하는 이슈를 연결한다. 이슈의 전체 수용 기준을 마치는 PR은 `Closes #N`, 일부만 처리하거나 상위·현장 확인이 남은 이슈는 `Refs #N`을 쓴다. PR이 기본 브랜치 `main`에 머지되면 GitHub 기본 동작이 `Closes #N`·`Fixes #N`·`Resolves #N`의 이슈를 닫는다(자동화 워크플로는 없다). `Refs`는 닫지 않는다. 머지 뒤 실제 이슈 상태를 확인하고, 부분 작업으로 상위 이슈를 닫지 않는다.
 - PR 먼저, 머지는 사용자가 말할 때만. push 출력은 필터링하지 않고 `git status -sb`로 반영 확인.
 - `.env*`는 커밋하지 않는다. 도메인이 정해지면 Vercel 환경변수 `NEXT_PUBLIC_SITE_URL`.
 - 커밋 전 `pnpm lint && pnpm build` 통과.

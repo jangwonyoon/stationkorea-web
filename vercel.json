@@ -19,8 +19,7 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "main": true,
-      "**": false
+      "main": true
     }
   }
 }
